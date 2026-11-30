@@ -53,8 +53,50 @@
       cursor: pointer;
       transition: transform 0.1s, opacity 0.2s;
     }
-    #fetchBtn:hover { transform: translateY(-2px); }
-    #fetchBtn:disabled { opacity: 0.5; cursor: wait; transform: none; }
+    #fetchBtn:hover, #pickBtn:hover { transform: translateY(-2px); }
+    #fetchBtn:disabled, #pickBtn:disabled { opacity: 0.5; cursor: wait; transform: none; }
+
+    /* The second button: same size, outlined instead of filled */
+    #pickBtn {
+      width: 100%;
+      margin-top: 12px;
+      padding: 16px;
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: var(--text);
+      background: var(--card);
+      border: 1px solid var(--accent);
+      border-radius: 14px;
+      cursor: pointer;
+      transition: transform 0.1s, opacity 0.2s;
+    }
+
+    /* "Where Should I Ski?" result cards */
+    #picksWrap { display: none; margin-top: 24px; }
+    #picks {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 12px;
+    }
+    .pick-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 18px;
+    }
+    .pick-name { font-size: 1.2rem; font-weight: 700; margin-top: 4px; }
+    .pick-score {
+      display: inline-block; margin-left: 6px; padding: 1px 8px;
+      font-size: 0.85rem; border-radius: 999px;
+      background: #17324f; color: var(--snow); vertical-align: middle;
+    }
+    .pick-note { color: var(--warn); font-size: 0.8rem; margin-top: 2px; }
+    .pick-reason { margin: 8px 0 0; font-size: 0.9rem; line-height: 1.45; }
+    .runners { margin: 4px 0 0; padding-left: 20px; font-size: 0.85rem; line-height: 1.6; }
+    .pick-rain { margin-top: 12px; font-size: 0.8rem; color: var(--warn); line-height: 1.45; }
+    .how-scored { margin-top: 12px; color: var(--muted); font-size: 0.85rem; }
+    .how-scored summary { cursor: pointer; color: var(--accent); }
+    .how-scored li { margin-bottom: 4px; }
 
     /* The loading spinner: a circle with one colored edge that spins */
     #loading {
@@ -195,6 +237,24 @@
     <p class="subtitle">On the mountain and to the snow is the way to go.</p>
 
     <button id="fetchBtn">❄️ Fetch Latest Snow Reports</button>
+    <button id="pickBtn">🎯 Where Should I Ski?</button>
+
+    <!-- "Where Should I Ski?" results: one card per time window -->
+    <div id="picksWrap">
+      <div id="picks"></div>
+      <details class="how-scored">
+        <summary>How the score works</summary>
+        <p>Each resort earns points, then the points are added up (shown out of 100):</p>
+        <ul>
+          <li><strong>Fresh snow, up to +60.</strong> A "big dump" earns all 60: 8" in 24 hours, 16" in 3 days, or 24" in 7 days. Half that snow earns 30.</li>
+          <li><strong>Cold temps, up to +20.</strong> The share of hours at or below 32°F. Cold all the time = 20.</li>
+          <li><strong>Freezing level, −20 to +20.</strong> +20 when it's 1,500 ft or more below the mountain, 0 when it's right at the mountain, −20 when it's 1,500 ft or more above (rain or heavy wet snow).</li>
+          <li><strong>Rain, up to −40.</strong> −15 points for every 0.1" of rain.</li>
+        </ul>
+        <p>"Rain risk" means at least 0.05" of rain, or 3+ hours of precipitation while it's above freezing.
+           Resorts SnowSure lists as closed for the whole window are skipped.</p>
+      </details>
+    </div>
 
     <div id="loading">
       <div class="spinner"></div>
@@ -283,8 +343,18 @@
     const M_TO_FT = 3.281;          // meters -> feet
     const SNOW_LEVEL_DROP_FT = 1000; // snow level ≈ freezing level minus this
 
+    // The three time windows "Where Should I Ski?" compares.
+    // bigSnow = how many inches count as a "big dump" for that window:
+    // 8" overnight is huge, but 8" spread over a week is ordinary.
+    const WINDOWS = [
+      { id: "h24", label: "Next 24 hours", hours: 24,  bigSnow: 8  },
+      { id: "d3",  label: "Next 3 days",   hours: 72,  bigSnow: 16 },
+      { id: "d7",  label: "Next 7 days",   hours: 168, bigSnow: 24 }
+    ];
+
     // --- Step B: Grab the page elements we'll need -------------------
     const button     = document.getElementById("fetchBtn");
+    const pickBtn    = document.getElementById("pickBtn");
     const loading    = document.getElementById("loading");
     const results    = document.getElementById("results");
     const resortList = document.getElementById("resortList");
@@ -357,8 +427,8 @@
         + "&daily=weather_code,temperature_2m_max,temperature_2m_min,"
         +        "precipitation_sum,rain_sum,showers_sum,snowfall_sum,precipitation_probability_max,"
         +        "wind_speed_10m_max,wind_gusts_10m_max,wind_direction_10m_dominant"
-        + "&hourly=freezing_level_height,visibility"
-        + "&forecast_days=7"
+        + "&hourly=freezing_level_height,visibility,temperature_2m,snowfall,rain,showers,precipitation"
+        + "&forecast_days=8"   // 8 so "next 7 days" counted from right now is complete
         + "&temperature_unit=fahrenheit"
         + "&precipitation_unit=inch"
         + "&wind_speed_unit=mph"
@@ -377,9 +447,17 @@
       const toFt = data.hourly_units.freezing_level_height === "ft" ? 1 : M_TO_FT;
       const toMi = data.hourly_units.visibility === "ft" ? 1 / 5280 : 1 / 1609.34;
 
-      // Add up all 7 days of snowfall into one total
+      // Add up the first 7 days of snowfall into one total
       let snow7 = 0;
-      for (const day of d.snowfall_sum) snow7 += day || 0;
+      for (const day of d.snowfall_sum.slice(0, 7)) snow7 += day || 0;
+
+      // For "Where Should I Ski?": add up the hours in the next 24 hours,
+      // 3 days and 7 days, starting from the current hour.
+      const elevFt  = resort.elev * M_TO_FT;
+      const nowHour = data.current.time.slice(0, 13) + ":00";   // "2026-11-30T13:45" -> "...T13:00"
+      const start   = Math.max(0, h.time.indexOf(nowHour));
+      const windows = {};
+      for (const w of WINDOWS) windows[w.id] = windowStats(h, start, w.hours, elevFt, toFt);
 
       // Build one tidy object per day for the next 5 days
       const days = [];
@@ -415,10 +493,47 @@
 
       return {
         ...resort,                                // keep name, region, group, pass, drive, note
-        elevFt:  resort.elev * M_TO_FT,
+        elevFt:  elevFt,
         nowTemp: data.current.temperature_2m,
         snow7:   snow7,
-        days:    days
+        days:    days,
+        windows: windows
+      };
+    }
+
+    // Add up one stretch of hours (e.g. the next 72) for one resort
+    function windowStats(h, start, hours, elevFt, toFt) {
+      const end = Math.min(start + hours, h.time.length);
+      let n = 0, snowIn = 0, rainIn = 0, coldHours = 0, wetHours = 0;
+      let cushionSum = 0, cushionCount = 0;
+
+      for (let k = start; k < end; k++) {
+        n++;
+        const temp = h.temperature_2m[k];
+        const rain = (h.rain[k] || 0) + (h.showers[k] || 0);
+        const freezeFt = h.freezing_level_height[k] == null ? null : h.freezing_level_height[k] * toFt;
+
+        snowIn += h.snowfall[k] || 0;
+        rainIn += rain;
+        if (temp != null && temp <= 32) coldHours++;
+
+        // "Cushion": how far BELOW the mountain the freezing level is.
+        // Positive = good (cold up top), negative = above-freezing air on the mountain.
+        if (freezeFt != null) { cushionSum += elevFt - freezeFt; cushionCount++; }
+
+        // A "wet hour": it's precipitating while it's warm enough to be rain or slush
+        const precipitating = (h.precipitation[k] || 0) >= 0.01;
+        const warm = rain > 0 || (temp != null && temp > 32) || (freezeFt != null && freezeFt > elevFt);
+        if (precipitating && warm) wetHours++;
+      }
+
+      return {
+        hours:     n,
+        snowIn:    snowIn,
+        rainIn:    rainIn,
+        coldShare: n ? coldHours / n : 0,
+        cushionFt: cushionCount ? cushionSum / cushionCount : null,
+        wetHours:  wetHours
       };
     }
 
@@ -635,10 +750,111 @@
         : "";
     }
 
+    // --- Step F2: "Where Should I Ski?" scoring ----------------------
+    // Each resort gets points in four parts, added together:
+    //   Fresh snow     0 to +60  (a "big dump" for the window earns all 60)
+    //   Cold temps     0 to +20  (share of hours at or below 32°F)
+    //   Freezing level -20 to +20 (+20 when it's 1,500 ft or more below the
+    //                             mountain, -20 when 1,500 ft or more above)
+    //   Rain           0 to -40  (-15 for every 0.1" of rain)
+    // The total is shown on a 0-100 scale.
+    function scoreResort(stats, w) {
+      const snowPts   = Math.min(60, (stats.snowIn / w.bigSnow) * 60);
+      const coldPts   = stats.coldShare * 20;
+      const cushion   = stats.cushionFt ?? 0;
+      const freezePts = Math.max(-20, Math.min(20, (cushion / 1500) * 20));
+      const rainPts   = -Math.min(40, stats.rainIn * 150);
+      const total     = snowPts + coldPts + freezePts + rainPts;
+
+      return {
+        total:    total,
+        score:    Math.round(Math.max(0, Math.min(100, total))),
+        rainRisk: stats.rainIn >= 0.05 || stats.wetHours >= 3,
+        stats:    stats
+      };
+    }
+
+    // Can you actually ski there during this window? Uses SnowSure's status.
+    // Returns null if it's closed for the whole window.
+    function availability(r, w) {
+      if (!r.ss || r.ss.isOpen == null) return { note: "open status unknown" };
+      if (r.ss.isOpen) return { note: "" };
+      if (r.ss.openDate) {
+        const opens = new Date(r.ss.openDate + "T09:00");
+        // Opening date already passed but still closed = it was only a guess.
+        // Skip it for tomorrow; for longer windows, include it with a warning.
+        if (opens <= new Date()) {
+          return w.hours >= 72 ? { note: "closed now; opening date not confirmed" } : null;
+        }
+        if (opens <= new Date(Date.now() + w.hours * 3600 * 1000)) {
+          return { note: "opens " + opens.toLocaleDateString(undefined, { month: "short", day: "numeric" }) };
+        }
+      }
+      return null;
+    }
+
+    // Build the one-sentence reason from the biggest factors
+    function reasonFor(result) {
+      const s = result.stats;
+      const snow = s.snowIn >= 0.5 ? `${s.snowIn.toFixed(s.snowIn < 10 ? 1 : 0)}" of new snow expected`
+                                   : "little new snow expected";
+      const temp = s.coldShare >= 0.8 ? "temperatures staying below freezing"
+                 : s.coldShare >= 0.5 ? "temperatures mostly below freezing"
+                 : "temperatures often above freezing";
+      let freeze;
+      if (s.cushionFt == null)        freeze = "no freezing-level data";
+      else if (s.cushionFt >= 500)    freeze = `the freezing level about ${fmtFt(s.cushionFt)} below the mountain`;
+      else if (s.cushionFt <= -300)   freeze = `the freezing level about ${fmtFt(-s.cushionFt)} above the mountain`;
+      else                            freeze = "the freezing level hovering near the mountain";
+      const rain = result.rainRisk ? `, though rain is possible (about ${s.rainIn.toFixed(2)}")` : "";
+      const text = `${snow}, with ${temp} and ${freeze}${rain}.`;
+      return text.charAt(0).toUpperCase() + text.slice(1);
+    }
+
+    function showPicks(allData) {
+      const panel = document.getElementById("picks");
+      panel.innerHTML = WINDOWS.map(w => {
+        const scored = allData.map(r => ({ r, ...scoreResort(r.windows[w.id], w), avail: availability(r, w) }));
+        const ranked = scored.filter(x => x.avail).sort((a, b) => b.total - a.total);
+        const rainy  = scored.filter(x => x.rainRisk);
+        const top    = ranked[0];
+
+        const topHtml = top ? `
+            <div class="pick-name">${top.r.name} <span class="pick-score">${top.score}</span></div>
+            ${top.avail.note ? `<div class="pick-note">${top.avail.note}</div>` : ""}
+            <p class="pick-reason">${reasonFor(top)}</p>`
+          : `<p class="pick-reason">No resorts are open in this window.</p>`;
+
+        const runners = ranked.slice(1, 4).map(x =>
+          `<li>${x.r.name} <span class="muted">${x.score}</span>${x.rainRisk ? ` <span class="warn">rain risk</span>` : ""}</li>`).join("");
+
+        const rainHtml = rainy.length
+          ? `<div class="pick-rain">⚠️ Rain risk: ${rainy.map(x => `${x.r.name} (${x.stats.rainIn.toFixed(2)}")`).join(", ")}</div>`
+          : `<div class="pick-rain good">No rain risk at any resort.</div>`;
+
+        return `
+          <div class="pick-card">
+            <div class="stat-label">${w.label}</div>
+            ${topHtml}
+            ${runners ? `<div class="stat-label" style="margin-top:10px">Runners-up</div><ol class="runners">${runners}</ol>` : ""}
+            ${rainHtml}
+          </div>`;
+      }).join("");
+      document.getElementById("picksWrap").style.display = "block";
+    }
+
+    async function whereShouldISki() {
+      if (!lastData) await loadReports();     // load the forecasts first if needed
+      if (lastData) showPicks(lastData);
+    }
+
     // --- Step G: What happens when you click the button --------------
+    let lastData = null;   // the most recent forecasts, reused by "Where Should I Ski?"
+
     async function loadReports() {
       // 1. Show the spinner, hide old stuff, disable the button
       button.disabled = true;
+      pickBtn.disabled = true;
       loading.style.display = "block";
       results.style.display = "none";
       errorBox.style.display = "none";
@@ -662,6 +878,10 @@
                + cards.map(makeCard).join("");
         }).join("");
 
+        lastData = allData;
+        // If the picks are already showing, refresh them with the new data
+        if (document.getElementById("picksWrap").style.display === "block") showPicks(allData);
+
         showCredits();
         updated.textContent = "Last updated: " + new Date().toLocaleString();
         results.style.display = "block";
@@ -673,11 +893,13 @@
         // 4. Always hide the spinner and re-enable the button at the end
         loading.style.display = "none";
         button.disabled = false;
+        pickBtn.disabled = false;
       }
     }
 
     // --- Step H: Connect the buttons to their functions --------------
     button.addEventListener("click", loadReports);
+    pickBtn.addEventListener("click", whereShouldISki);
 
     function setAllOpen(open) {
       document.querySelectorAll("details.resort-card").forEach(el => el.open = open);
