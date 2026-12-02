@@ -9,19 +9,42 @@
        PART 1: CSS (the "look")
        ============================================================ -->
   <style>
-    /* Colors stored as variables so they're easy to change in one place */
+    /* ============================================================
+       ALPINE WAYS BRAND COLORS (from brand-kit-preview.png)
+       Change a color here and it changes everywhere on the page.
+       ============================================================ */
     :root {
-      --bg: #0b1120;
-      --card: #141c2f;
-      --row-hover: #1c2640;
-      --border: #24304a;
-      --text: #e6ebf5;
-      --muted: #8a96b0;
-      --accent: #4fa3ff;
-      --snow: #a8d8ff;
-      --good: #5ee6a8;
-      --warn: #ffb454;
-      --bad: #ff8a8a;
+      /* Named palette */
+      --pure-alpine-snow: #FFFFFF;
+      --glacial-ice:      #DDE5F4;
+      --glacial-blue:     #BFD9EE;
+      --summit-fog:       #D3D8DB;
+      --granite-gray:     #6E7A80;
+      --conifer-pine:     #2F4A3A;
+      --larch-gold:       #E3A24A;
+      --larch-bright:     #F7D154;
+      --bluebird-sky:     #3687D8;
+      --bluebird-deep:    #2D5F8F;
+      --alpine-lake:      #5E9BD1;
+
+      /* Navy background + card colors measured from the brand kit */
+      --navy-top:    #1B3855;
+      --navy-bottom: #21303E;
+      --card:        #13263A;
+
+      /* What each color is used for */
+      --bg:        var(--navy-top);
+      --row-hover: #1A3350;
+      --border:    #284462;
+      --text:      var(--pure-alpine-snow);
+      --muted:     #9FB3C8;          /* Glacial Blue softened for secondary text */
+      --label:     var(--larch-gold);
+      --accent:    var(--bluebird-sky);
+      --link:      var(--glacial-blue);
+      --snow:      var(--glacial-blue);
+      --good:      var(--glacial-blue);
+      --warn:      var(--larch-gold);
+      --bad:       #F2867A;          /* only for hazards: very low visibility, big gusts */
     }
 
     * { box-sizing: border-box; }
@@ -29,50 +52,79 @@
     body {
       margin: 0;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: radial-gradient(circle at top, #16223d 0%, var(--bg) 60%);
+      background: linear-gradient(180deg, var(--navy-top) 0%, #1C3550 45%, var(--navy-bottom) 100%) fixed;
+      background-color: var(--navy-bottom);
       color: var(--text);
       min-height: 100vh;
-      padding: 40px 20px;
+      padding: 24px 20px 40px;
     }
 
     .container { max-width: 1000px; margin: 0 auto; }
+    a { color: var(--link); }
 
-    h1 { margin: 0 0 6px; font-size: 2rem; }
-    .subtitle { color: var(--muted); margin: 0 0 30px; }
+    /* Brand line icons (drawn in the page's JavaScript) */
+    .icon { width: 1.3em; height: 1.3em; vertical-align: -0.3em; flex: none; }
+    .icon .ink   { stroke: var(--glacial-ice); }
+    .icon .cloud-solid { stroke: var(--glacial-ice); fill: var(--card); }  /* hides the sun behind it */
+    .icon .sun   { stroke: var(--larch-gold); }
+    .icon .gold  { fill: var(--larch-gold); stroke: none; }
+    .icon .drop  { stroke: var(--alpine-lake); }
+    .icon .flake { stroke: var(--pure-alpine-snow); }
 
-    /* The big button */
+    /* ---------- Header: banner + badge logo ---------- */
+    .hero { position: relative; margin-bottom: 24px; }
+    .banner {
+      display: block; width: 100%; height: auto; max-width: 100%;
+      aspect-ratio: 912 / 245;
+      object-fit: cover;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+    }
+    /* The logo is pulled up so it overlaps the banner's bottom edge;
+       the title sits below the banner, next to the logo */
+    .brand {
+      display: flex; align-items: flex-start; gap: 16px;
+      margin-top: -58px; padding-left: 20px;
+    }
+    .logo {
+      width: 116px; height: 116px; border-radius: 50%;
+      box-shadow: 0 6px 18px rgba(8, 20, 34, 0.55);
+      flex: none;
+    }
+    .brand-text { padding-top: 68px; min-width: 0; }
+    h1 { margin: 0; font-size: 1.9rem; line-height: 1.15; letter-spacing: 0.01em; }
+    .subtitle { color: var(--glacial-blue); margin: 4px 0 0; font-size: 0.98rem; }
+
+    /* Section labels: Larch Gold, spaced capitals, like the brand kit */
+    .section-label, .stat-label, .group-title, th {
+      color: var(--label);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      font-weight: 700;
+    }
+
+    /* ---------- Buttons ---------- */
     #fetchBtn {
+      display: flex; align-items: center; justify-content: center; gap: 10px;
       width: 100%;
+      font-weight: 700;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: transform 0.1s, opacity 0.2s, background 0.2s;
+    }
+    #fetchBtn {
       padding: 18px;
-      font-size: 1.15rem;
-      font-weight: 600;
-      color: white;
-      background: linear-gradient(135deg, #3b82f6, #4fa3ff);
+      font-size: 1.12rem;
+      color: var(--pure-alpine-snow);
+      background: linear-gradient(135deg, var(--bluebird-sky), var(--bluebird-deep));
       border: none;
-      border-radius: 14px;
-      cursor: pointer;
-      transition: transform 0.1s, opacity 0.2s;
     }
-    #fetchBtn:hover, #pickBtn:hover { transform: translateY(-2px); }
-    #fetchBtn:disabled, #pickBtn:disabled { opacity: 0.5; cursor: wait; transform: none; }
+    #fetchBtn:hover { transform: translateY(-2px); }
+    #fetchBtn:disabled { opacity: 0.5; cursor: wait; transform: none; }
 
-    /* The second button: same size, outlined instead of filled */
-    #pickBtn {
-      width: 100%;
-      margin-top: 12px;
-      padding: 16px;
-      font-size: 1.1rem;
-      font-weight: 600;
-      color: var(--text);
-      background: var(--card);
-      border: 1px solid var(--accent);
-      border-radius: 14px;
-      cursor: pointer;
-      transition: transform 0.1s, opacity 0.2s;
-    }
-
-    /* "Where Should I Ski?" result cards */
-    #picksWrap { display: none; margin-top: 24px; }
+    /* ---------- "Where Should I Ski?" result cards ---------- */
+    #picksWrap { margin-bottom: 30px; }
+    .section-title { display: flex; align-items: center; gap: 8px; margin: 0 0 12px; font-size: 1.15rem; color: var(--text); }
     #picks {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
@@ -81,24 +133,25 @@
     .pick-card {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 14px;
+      border-top: 3px solid var(--larch-gold);
+      border-radius: 12px;
       padding: 16px 18px;
     }
-    .pick-name { font-size: 1.2rem; font-weight: 700; margin-top: 4px; }
+    .pick-name { font-size: 1.2rem; font-weight: 700; margin-top: 6px; }
     .pick-score {
-      display: inline-block; margin-left: 6px; padding: 1px 8px;
-      font-size: 0.85rem; border-radius: 999px;
-      background: #17324f; color: var(--snow); vertical-align: middle;
+      display: inline-block; margin-left: 6px; padding: 1px 9px;
+      font-size: 0.85rem; font-weight: 700; border-radius: 999px;
+      background: var(--larch-gold); color: var(--card); vertical-align: middle;
     }
-    .pick-note { color: var(--warn); font-size: 0.8rem; margin-top: 2px; }
-    .pick-reason { margin: 8px 0 0; font-size: 0.9rem; line-height: 1.45; }
+    .pick-note { color: var(--larch-bright); font-size: 0.8rem; margin-top: 2px; }
+    .pick-reason { margin: 8px 0 0; font-size: 0.9rem; line-height: 1.45; color: var(--glacial-ice); }
     .runners { margin: 4px 0 0; padding-left: 20px; font-size: 0.85rem; line-height: 1.6; }
     .pick-rain { margin-top: 12px; font-size: 0.8rem; color: var(--warn); line-height: 1.45; }
     .how-scored { margin-top: 12px; color: var(--muted); font-size: 0.85rem; }
-    .how-scored summary { cursor: pointer; color: var(--accent); }
+    .how-scored summary { cursor: pointer; color: var(--link); }
     .how-scored li { margin-bottom: 4px; }
 
-    /* The loading spinner: a circle with one colored edge that spins */
+    /* ---------- Loading spinner ---------- */
     #loading {
       display: none;            /* hidden until we need it */
       text-align: center;
@@ -110,7 +163,7 @@
       height: 48px;
       margin: 0 auto 12px;
       border: 5px solid var(--border);
-      border-top-color: var(--accent);
+      border-top-color: var(--larch-gold);
       border-radius: 50%;
       animation: spin 0.9s linear infinite;
     }
@@ -133,14 +186,7 @@
     #updated { color: var(--muted); font-size: 0.8rem; }
 
     /* Group header (Ikon / Not on Ikon / Other) */
-    .group-title {
-      margin: 26px 0 10px;
-      color: var(--accent);
-      font-size: 0.8rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-    }
+    .group-title { margin: 28px 0 10px; font-size: 0.8rem; }
     .group-title:first-of-type { margin-top: 0; }
     .group-sub { color: var(--muted); font-weight: 400; text-transform: none; letter-spacing: 0; margin-left: 8px; }
 
@@ -148,7 +194,7 @@
     details.resort-card {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 14px;
+      border-radius: 12px;
       margin-bottom: 10px;
       overflow: hidden;
     }
@@ -164,7 +210,7 @@
     details.resort-card > summary::-webkit-details-marker { display: none; }
     details.resort-card > summary:hover { background: var(--row-hover); }
 
-    .resort-name { font-weight: 600; font-size: 1.05rem; }
+    .resort-name { font-weight: 700; font-size: 1.05rem; }
     .meta { display: block; font-size: 0.8rem; color: var(--muted); margin-top: 2px; }
     .note { display: block; font-size: 0.75rem; color: var(--muted); font-style: italic; margin-top: 2px; }
 
@@ -174,18 +220,17 @@
       grid-template-columns: repeat(auto-fit, minmax(95px, 1fr));
       gap: 10px 14px;
     }
-    .stat-label {
-      display: block;
-      font-size: 0.68rem;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--muted);
-      margin-bottom: 2px;
-    }
+    .stat-label { display: block; font-size: 0.64rem; margin-bottom: 3px; }
     .stat-value { font-weight: 600; font-size: 0.95rem; }
     .stat-sub { display: block; font-size: 0.75rem; color: var(--muted); font-weight: 400; }
 
-    .chevron { color: var(--muted); font-size: 1.1rem; transition: transform 0.2s; }
+    /* Open / Closed pills */
+    .pill { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 0.8rem; font-weight: 700; }
+    .pill.open   { background: var(--conifer-pine); color: var(--pure-alpine-snow); border: 1px solid #45664F; }
+    .pill.closed { background: transparent; color: var(--muted); border: 1px solid var(--granite-gray); }
+
+    .chevron { color: var(--muted); display: inline-flex; transition: transform 0.2s; }
+    .chevron .icon { width: 1.4em; height: 1.4em; }
     details[open] .chevron { transform: rotate(180deg); }
 
     /* The 5-day table that appears when a card is opened */
@@ -193,13 +238,7 @@
     .table-wrap { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; min-width: 760px; }
     th, td { padding: 10px 14px; text-align: left; font-size: 0.88rem; white-space: nowrap; }
-    th {
-      font-size: 0.68rem;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--muted);
-      border-bottom: 1px solid var(--border);
-    }
+    th { font-size: 0.64rem; border-bottom: 1px solid var(--border); }
     td { border-bottom: 1px solid var(--border); }
     tr:last-child td { border-bottom: none; }
     tbody tr:hover { background: var(--row-hover); }
@@ -214,13 +253,17 @@
     .footnote { color: var(--muted); font-size: 0.75rem; margin-top: 18px; line-height: 1.5; }
     .footnote a { color: var(--muted); }
     .credit { margin-top: 14px; font-size: 0.85rem; color: var(--muted); }
-    .credit a { color: var(--accent); }
+    .credit a { color: var(--link); }
 
     #error { display: none; margin-top: 20px; padding: 14px; border-radius: 10px;
-             background: #3a1620; color: #ffb3c1; }
+             background: #3A2A24; color: #F7D9B0; border: 1px solid var(--larch-gold); }
 
-    /* On small screens, stack the summary instead of using 3 columns */
+    /* On small screens: smaller logo, title under it, stacked cards */
     @media (max-width: 700px) {
+      .brand { margin-top: -42px; padding-left: 12px; gap: 12px; }
+      .logo { width: 84px; height: 84px; }
+      .brand-text { padding-top: 48px; }
+      h1 { font-size: 1.5rem; }
       details.resort-card > summary { grid-template-columns: 1fr auto; }
       .today { grid-column: 1 / -1; grid-row: 2; }
       .chevron { grid-column: 2; grid-row: 1; }
@@ -233,28 +276,19 @@
        PART 2: HTML (the "structure")
        ============================================================ -->
   <div class="container">
-    <h1>🏔️ Alpine Ways Mountain Report</h1>
-    <p class="subtitle">On the mountain and to the snow is the way to go.</p>
+    <!-- Header: the brand banner with the badge logo overlapping it -->
+    <header class="hero">
+      <img class="banner" src="assets/banner.png" alt="Mount Rainier seen from the Crystal Mountain summit, with a gondola and snowy trees">
+      <div class="brand">
+        <img class="logo" src="assets/logo-badge.png" alt="Alpine Ways Mountain Report badge logo">
+        <div class="brand-text">
+          <h1>Alpine Ways Mountain Report</h1>
+          <p class="subtitle">On the Mountain, in the Snow.</p>
+        </div>
+      </div>
+    </header>
 
-    <button id="fetchBtn">❄️ Fetch Latest Snow Reports</button>
-    <button id="pickBtn">🎯 Where Should I Ski?</button>
-
-    <!-- "Where Should I Ski?" results: one card per time window -->
-    <div id="picksWrap">
-      <div id="picks"></div>
-      <details class="how-scored">
-        <summary>How the score works</summary>
-        <p>Each resort earns points, then the points are added up (shown out of 100):</p>
-        <ul>
-          <li><strong>Fresh snow, up to +60.</strong> A "big dump" earns all 60: 8" in 24 hours, 16" in 3 days, or 24" in 7 days. Half that snow earns 30.</li>
-          <li><strong>Cold temps, up to +20.</strong> The share of hours at or below 32°F. Cold all the time = 20.</li>
-          <li><strong>Freezing level, −20 to +20.</strong> +20 when it's 1,500 ft or more below the mountain, 0 when it's right at the mountain, −20 when it's 1,500 ft or more above (rain or heavy wet snow).</li>
-          <li><strong>Rain, up to −40.</strong> −15 points for every 0.1" of rain.</li>
-        </ul>
-        <p>"Rain risk" means at least 0.05" of rain, or 3+ hours of precipitation while it's above freezing.
-           Resorts SnowSure lists as closed for the whole window are skipped.</p>
-      </details>
-    </div>
+    <button id="fetchBtn"><span data-icon="snowflake"></span> Fetch Latest Snow Reports</button>
 
     <div id="loading">
       <div class="spinner"></div>
@@ -264,6 +298,24 @@
     <div id="error"></div>
 
     <div id="results">
+      <!-- "Where Should I Ski?": part of every report, one card per time window -->
+      <section id="picksWrap">
+        <h2 class="section-title"><span data-icon="target"></span> Where Should I Ski?</h2>
+        <div id="picks"></div>
+        <details class="how-scored">
+          <summary>How the score works</summary>
+          <p>Each resort earns points, then the points are added up (shown out of 100):</p>
+          <ul>
+            <li><strong>Fresh snow, up to +60.</strong> A "big dump" earns all 60: 8" in 24 hours, 16" in 3 days, or 24" in 7 days. Half that snow earns 30.</li>
+            <li><strong>Cold temps, up to +20.</strong> The share of hours at or below 32°F. Cold all the time = 20.</li>
+            <li><strong>Freezing level, −20 to +20.</strong> +20 when it's 1,500 ft or more below the mountain, 0 when it's right at the mountain, −20 when it's 1,500 ft or more above (rain or heavy wet snow).</li>
+            <li><strong>Rain, up to −40.</strong> −15 points for every 0.1" of rain.</li>
+          </ul>
+          <p>"Rain risk" means at least 0.05" of rain, or 3+ hours of precipitation while it's above freezing.
+             Resorts SnowSure lists as closed for the whole window are skipped.</p>
+        </details>
+      </section>
+
       <div class="toolbar">
         <span id="updated"></span>
         <span>
@@ -354,38 +406,116 @@
 
     // --- Step B: Grab the page elements we'll need -------------------
     const button     = document.getElementById("fetchBtn");
-    const pickBtn    = document.getElementById("pickBtn");
     const loading    = document.getElementById("loading");
     const results    = document.getElementById("results");
     const resortList = document.getElementById("resortList");
     const errorBox   = document.getElementById("error");
     const updated    = document.getElementById("updated");
 
+    // --- Step C0: Brand icons -----------------------------------------
+    // Line icons redrawn from the Alpine Ways brand kit as tiny SVG
+    // drawings, so they stay sharp at any size. icon("snow") returns one.
+    const CLOUD_UP  = "M7.5 13.5h9.5a4 4 0 0 0 .6-7.96 5.5 5.5 0 0 0-10.6 1.2A3.4 3.4 0 0 0 7.5 13.5z";
+    const CLOUD_MID = "M7.5 18.5h9.5a4 4 0 0 0 .6-7.96 5.5 5.5 0 0 0-10.6 1.2A3.4 3.4 0 0 0 7.5 18.5z";
+    const CLOUD_LOW = "M10 19.5h7.5a3.2 3.2 0 0 0 .5-6.37 4.4 4.4 0 0 0-8.5 1A2.7 2.7 0 0 0 10 19.5z";
+
+    const pt = n => +n.toFixed(2);   // keep the numbers short
+
+    // A sun: a circle plus 8 rays
+    function sunShape(cx, cy, r, r1, r2) {
+      let d = "";
+      for (let i = 0; i < 8; i++) {
+        const a = i * Math.PI / 4;
+        d += `M${pt(cx + Math.cos(a) * r1)} ${pt(cy + Math.sin(a) * r1)}L${pt(cx + Math.cos(a) * r2)} ${pt(cy + Math.sin(a) * r2)}`;
+      }
+      return `<circle class="sun" cx="${cx}" cy="${cy}" r="${r}"/><path class="sun" d="${d}"/>`;
+    }
+
+    // A small snowflake: three crossed lines
+    function flake(x, y, size) {
+      let d = "";
+      for (const deg of [90, 30, 150]) {
+        const a = deg * Math.PI / 180, dx = Math.cos(a) * size, dy = Math.sin(a) * size;
+        d += `M${pt(x - dx)} ${pt(y - dy)}L${pt(x + dx)} ${pt(y + dy)}`;
+      }
+      return `<path class="flake" d="${d}"/>`;
+    }
+
+    // The big snowflake: six arms, each with a little "V" near the tip
+    function bigFlake() {
+      let d = "";
+      for (let i = 0; i < 6; i++) {
+        const a = i * Math.PI / 3 - Math.PI / 2;
+        const ux = Math.cos(a), uy = Math.sin(a);
+        d += `M12 12L${pt(12 + ux * 9)} ${pt(12 + uy * 9)}`;
+        const bx = 12 + ux * 5.5, by = 12 + uy * 5.5;      // where the V starts
+        const tx = 12 + ux * 7.5, ty = 12 + uy * 7.5;
+        d += `M${pt(tx - uy * 2.2)} ${pt(ty + ux * 2.2)}L${pt(bx)} ${pt(by)}L${pt(tx + uy * 2.2)} ${pt(ty - ux * 2.2)}`;
+      }
+      return `<path class="flake" d="${d}"/>`;
+    }
+
+    const cloud      = (d, solid) => `<path class="${solid ? "cloud-solid" : "ink"}" d="${d}"/>`;
+    const drops      = d => `<path class="drop" d="${d}"/>`;
+
+    const ICONS = {
+      "sun":           sunShape(12, 12, 4, 6, 8.5),
+      "sun-cloud":     sunShape(8, 8, 2.8, 4.6, 6.2) + cloud(CLOUD_LOW, true),
+      "partly-cloudy": sunShape(8.5, 8.5, 3.2, 5, 6.8) + cloud(CLOUD_MID, true),
+      "cloud":         cloud(CLOUD_MID),
+      "fog":           cloud(CLOUD_UP) + `<path class="ink" d="M5 17h14M7.5 20.5h9"/>`,
+      "drizzle":       cloud(CLOUD_UP) + `<path class="drop" stroke-width="2.4" d="M8.5 17v.01M12 18v.01M15.5 17v.01M10 21v.01M14 21v.01"/>`,
+      "rain":          cloud(CLOUD_UP) + drops("M8.5 16.5l-1 3M12.5 16.5l-1 3M16.5 16.5l-1 3"),
+      "rain-heavy":    cloud(CLOUD_UP) + drops("M7.5 16l-1.5 4.5M11 16l-1.5 4.5M14.5 16l-1.5 4.5M18 16l-1.5 4.5"),
+      "freezing":      cloud(CLOUD_UP) + drops("M8 16.5l-1 3M16.5 16.5l-1 3") + flake(12, 19, 2),
+      "snow-light":    cloud(CLOUD_UP) + flake(12, 18.5, 2.4),
+      "snow":          cloud(CLOUD_UP) + flake(9, 18.5, 2.2) + flake(15, 18.5, 2.2),
+      "snow-heavy":    cloud(CLOUD_UP) + flake(7.5, 17.5, 2) + flake(12, 20.5, 2) + flake(16.5, 17.5, 2),
+      "snow-showers":  sunShape(17.5, 5, 2.2, 3.6, 4.8) + cloud(CLOUD_UP, true) + flake(9, 18.5, 2) + flake(15, 18.5, 2),
+      "thunder":       cloud(CLOUD_UP) + `<path class="gold" d="M12.8 14l-3.3 5h3l-1.6 4.2 4.6-6.2h-3l1.7-3z"/>`,
+      "unknown":       `<circle class="ink" cx="12" cy="12" r="9"/><path class="ink" d="M9.6 9.4a2.5 2.5 0 1 1 3.4 2.4c-.7.3-1 .8-1 1.5v.6M12 16.8v.01"/>`,
+      "snowflake":     bigFlake(),
+      "target":        `<path class="ink" d="M2.5 20.5l6.5-9.5 3.5 4.5 2.5-3.5 6.5 8.5zM15 12V3.5"/><path class="gold" d="M15 3.5l4.5 1.7L15 7z"/>`,
+      "warning":       `<path class="sun" d="M12 3.5l9.5 16.5h-19zM12 10v4.5M12 17.4v.01"/>`,
+      "mountain":      `<path class="ink" d="M2.5 19.5l6.5-10 4 6 2.5-3.5 6 7.5z"/>`,
+      "chevron":       `<path class="ink" d="M6 9l6 6 6-6"/>`
+    };
+
+    function icon(name) {
+      return `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round"`
+           + ` stroke-linejoin="round" aria-hidden="true">${ICONS[name] || ICONS.unknown}</svg>`;
+    }
+
+    // Fill in icons written in the HTML as <span data-icon="...">
+    document.querySelectorAll("[data-icon]").forEach(el => el.innerHTML = icon(el.dataset.icon));
+
     // --- Step C: Small helper functions ------------------------------
 
     // Open-Meteo describes the sky with a number ("weather code").
     // This turns that number into an emoji and words.
     function describeWeather(code) {
-      if (code === 0)                 return { icon: "☀️", text: "Clear" };
-      if (code === 1)                 return { icon: "🌤️", text: "Mostly clear" };
-      if (code === 2)                 return { icon: "⛅", text: "Partly cloudy" };
-      if (code === 3)                 return { icon: "☁️", text: "Overcast" };
-      if (code === 45 || code === 48) return { icon: "🌫️", text: "Fog" };
-      if (code >= 51 && code <= 55)   return { icon: "🌦️", text: "Drizzle" };
-      if (code === 56 || code === 57) return { icon: "🧊", text: "Freezing drizzle" };
-      if (code === 61)                return { icon: "🌧️", text: "Light rain" };
-      if (code === 63)                return { icon: "🌧️", text: "Rain" };
-      if (code === 65)                return { icon: "🌧️", text: "Heavy rain" };
-      if (code === 66 || code === 67) return { icon: "🧊", text: "Freezing rain" };
-      if (code === 71)                return { icon: "🌨️", text: "Light snow" };
-      if (code === 73)                return { icon: "❄️", text: "Snow" };
-      if (code === 75)                return { icon: "❄️", text: "Heavy snow" };
-      if (code === 77)                return { icon: "❄️", text: "Snow grains" };
-      if (code >= 80 && code <= 82)   return { icon: "🌦️", text: "Rain showers" };
-      if (code === 85 || code === 86) return { icon: "🌨️", text: "Snow showers" };
-      if (code === 95)                return { icon: "⛈️", text: "Thunderstorm" };
-      if (code === 96 || code === 99) return { icon: "⛈️", text: "Thunderstorm, hail" };
-      return { icon: "❔", text: "Unknown" };
+      const w = (name, text) => ({ icon: icon(name), text: text });
+      if (code === 0)                 return w("sun", "Clear");
+      if (code === 1)                 return w("sun-cloud", "Mostly clear");
+      if (code === 2)                 return w("partly-cloudy", "Partly cloudy");
+      if (code === 3)                 return w("cloud", "Overcast");
+      if (code === 45 || code === 48) return w("fog", "Fog");
+      if (code >= 51 && code <= 55)   return w("drizzle", "Drizzle");
+      if (code === 56 || code === 57) return w("freezing", "Freezing drizzle");
+      if (code === 61)                return w("rain", "Light rain");
+      if (code === 63)                return w("rain", "Rain");
+      if (code === 65)                return w("rain-heavy", "Heavy rain");
+      if (code === 66 || code === 67) return w("freezing", "Freezing rain");
+      if (code === 71)                return w("snow-light", "Light snow");
+      if (code === 73)                return w("snow", "Snow");
+      if (code === 75)                return w("snow-heavy", "Heavy snow");
+      if (code === 77)                return w("snow-light", "Snow grains");
+      if (code === 80 || code === 81) return w("rain", "Rain showers");
+      if (code === 82)                return w("rain-heavy", "Heavy showers");
+      if (code === 85 || code === 86) return w("snow-showers", "Snow showers");
+      if (code === 95)                return w("thunder", "Thunderstorm");
+      if (code === 96 || code === 99) return w("thunder", "Thunderstorm, hail");
+      return w("unknown", "Unknown");
     }
 
     // 0-360 degrees -> "N", "NE", "E", ...
@@ -586,7 +716,7 @@
 
     function statusHtml(ss) {
       if (!ss || ss.isOpen == null) return `<span class="muted">—</span>`;
-      return ss.isOpen ? `<span class="good">● Open</span>` : `<span class="muted">○ Closed</span>`;
+      return ss.isOpen ? `<span class="pill open">Open</span>` : `<span class="pill closed">Closed</span>`;
     }
 
     function openDateHtml(ss) {
@@ -709,7 +839,7 @@
                    <span class="stat-value ${snow7Cls}">${r.snow7.toFixed(1)}"</span></div>
             </div>
 
-            <span class="chevron" aria-hidden="true">▾</span>
+            <span class="chevron" aria-hidden="true">${icon("chevron")}</span>
           </summary>
 
           <div class="forecast">
@@ -829,7 +959,7 @@
           `<li>${x.r.name} <span class="muted">${x.score}</span>${x.rainRisk ? ` <span class="warn">rain risk</span>` : ""}</li>`).join("");
 
         const rainHtml = rainy.length
-          ? `<div class="pick-rain">⚠️ Rain risk: ${rainy.map(x => `${x.r.name} (${x.stats.rainIn.toFixed(2)}")`).join(", ")}</div>`
+          ? `<div class="pick-rain">${icon("warning")} Rain risk: ${rainy.map(x => `${x.r.name} (${x.stats.rainIn >= 0.01 ? x.stats.rainIn.toFixed(2) + '" rain' : "wet snow"})`).join(", ")}</div>`
           : `<div class="pick-rain good">No rain risk at any resort.</div>`;
 
         return `
@@ -840,21 +970,13 @@
             ${rainHtml}
           </div>`;
       }).join("");
-      document.getElementById("picksWrap").style.display = "block";
-    }
-
-    async function whereShouldISki() {
-      if (!lastData) await loadReports();     // load the forecasts first if needed
-      if (lastData) showPicks(lastData);
     }
 
     // --- Step G: What happens when you click the button --------------
-    let lastData = null;   // the most recent forecasts, reused by "Where Should I Ski?"
 
     async function loadReports() {
       // 1. Show the spinner, hide old stuff, disable the button
       button.disabled = true;
-      pickBtn.disabled = true;
       loading.style.display = "block";
       results.style.display = "none";
       errorBox.style.display = "none";
@@ -878,28 +1000,25 @@
                + cards.map(makeCard).join("");
         }).join("");
 
-        lastData = allData;
-        // If the picks are already showing, refresh them with the new data
-        if (document.getElementById("picksWrap").style.display === "block") showPicks(allData);
+        // "Where Should I Ski?" picks go at the top of the report
+        showPicks(allData);
 
         showCredits();
         updated.textContent = "Last updated: " + new Date().toLocaleString();
         results.style.display = "block";
       } catch (err) {
         // If anything went wrong (no internet, API down), say so
-        errorBox.textContent = "⚠️ Couldn't load snow reports: " + err.message;
+        errorBox.textContent = "Couldn't load snow reports: " + err.message;
         errorBox.style.display = "block";
       } finally {
         // 4. Always hide the spinner and re-enable the button at the end
         loading.style.display = "none";
         button.disabled = false;
-        pickBtn.disabled = false;
       }
     }
 
     // --- Step H: Connect the buttons to their functions --------------
     button.addEventListener("click", loadReports);
-    pickBtn.addEventListener("click", whereShouldISki);
 
     function setAllOpen(open) {
       document.querySelectorAll("details.resort-card").forEach(el => el.open = open);
